@@ -88,6 +88,14 @@ export class ProductosService {
     return { message: `Producto con ID ${id} eliminado correctamente` };
   }
 
+  async misProductos(currentUser: AuthenticatedUser): Promise<Producto[]> {
+    return this.productoRepository.find({
+      where: { usuario: { id: currentUser.id } },
+      relations: { categoria: true, usuario: true },
+      order: { id: 'ASC' },
+    });
+  }
+
   private verifyOwnershipOrAdmin(
     producto: Producto,
     currentUser: AuthenticatedUser,

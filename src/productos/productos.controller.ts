@@ -16,6 +16,9 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { Rol } from '../common/enums/rol.enum';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/decorators/current-user.decorator';
 import { CreateProductoDto } from './dto/create-producto.dto';
@@ -53,6 +56,17 @@ export class ProductosController {
   @ApiResponse({ status: 404, description: 'Producto no encontrado' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.productosService.findOne(id);
+  }
+
+  @Get('mis-productos')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listar los productos del usuario autenticado' })
+  @ApiResponse({ status: 200, description: 'Lista de productos del usuario' })
+  @ApiResponse({ status: 403, description: 'Sin permisos para ver los productos' })
+  @Roles(Rol.USER, Rol.ADMIN)
+  misProductos(@CurrentUser() user: AuthenticatedUser) {
+    return this.productosService.misProductos(user);
   }
 
   @Patch(':id')
